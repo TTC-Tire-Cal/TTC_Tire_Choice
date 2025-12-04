@@ -4,7 +4,7 @@ plot2 = [19];
 plot3 = [21];
 plot4 = [22];
 
-y_axis = 'MZ';
+y_axis = 'FY';
 x_axis = 'SA';
 
 y_axis_units = 'lbs';
@@ -41,7 +41,7 @@ P_target = 10;  % target pressure for subtitle
 ad_info = '';   % extra info in subtitle
 
 % File Routing
-outFolder = 'plots_out';
+outFolder = 'OutPlots';
 if ~exist(outFolder, 'dir')
     mkdir(outFolder);
 end
