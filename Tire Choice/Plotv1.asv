@@ -1,0 +1,102 @@
+% input run numbers, x, y, time
+plot1 = (21); round1 = "8";
+plot2 = (22); round2 = "8";
+plot3 = (41); round3 = "9";
+plot4 = (42); round4 = "9";
+
+plot = plot1 + plot2 + plot3 + plot4;
+round = round1 + round2 + round3 + round4;
+
+% path
+%path = "Corner_R" + round + "/" + roundID + n + ".mat";
+%disp(path);
+%load(path);
+
+y_axis = 'FY';
+x_axis = 'SA';
+
+y_axis_units = '()';
+x_axis_units = '()';
+
+poly_smooth = 9; % degree of polynomial
+smooth_factor = 9; % smoothing 
+%shade = ; % colour 
+
+% target & tolerance
+P_target  = 14.0;   P_tol  = 0.5;
+IA_target = 2.0;    IA_tol = 0.3;
+V_target  = 25.0;   V_tol  = 0.5;
+FZ_target = [-150, -200, -250];   FZ_tol = 20; %filter can be [] list as well
+%time = [0 800]
+
+addinfo = "";
+
+% file 
+outFolder = 'OutPlot';
+if ~exist(outFolder, 'dir') 
+    mkdir(outFolder)
+end
+
+
+%plot figrure
+
+tiledlayout(2,2,'TileSpacing','compact','Padding','compact');
+colors = lines(4);
+
+
+for i = 1:4
+    nexttile;
+    hold on;
+
+    if round(i) == "8"
+        round(i) = "A1965run";
+    elseif round(i) == "9"
+        roundID = "A2356run";
+    end
+
+    %load path
+    path = "Corner_R" + round(i) + "/" + roundID + plot(i) + ".mat";
+    S = load(path);
+    
+    FZ = S.FZ;
+    IA = S.IA;
+
+    idx = (FZ >= FZ_target - FZ_tol & FZ <= FZ_target + FZ_tol) & ...
+          (P >= P_target - P_tol & P <= P_target + P_tol) & ...
+          (IA >= IA_target - IA_tol & IA <= IA_target + IA_tol);
+
+    X = S.(x_axis)(idx);
+    Y = S.(y_axis)(idx);
+
+    Ysmooth = smoothdata(Y, 'movmean', smooth_factor);
+    Polyn = polyfit(X, Ysmooth, poly_smooth);
+
+    x_fit = linspace(min(X), max(X), 200);
+    y_fit = polyval(Polyn, xfit);
+
+    C = colors(i);
+    
+    %plot
+    plot(X, Y, '.', 'Color', C, 'MarkerSize', 4);
+    h = plot(x_fit, y_fit, 'Color', C, 'LineWidth', 2);
+
+    title(y_axis + " vs " + x_axis);
+    xlabel(x_axis + " " + x_axis_units);
+    ylabel(y_axis + " " + y_axis_units);
+
+    subtitle(...
+        "FZ=" + FZ_target + ...
+        "P=" + P_target + ...
+        "IA=" + IA_target + ...
+        + addinfo);
+
+    legend(h, "Run " + run, 'Location','best');
+
+    hold off;
+
+end
+
+%save
+outName = fullfile(outFolder, "plot4x4_" + y_axis + "/" + x_axis + ".png");
+print(gcf, outName, '_dpng', '-r300');
+
